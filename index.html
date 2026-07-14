@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Birthday Journey 🎉</title>
+    <style>
+        /* Base Reset & Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #0b0c10; /* Dark start for the lights-off state */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background 1.5s ease;
+        }
+
+        /* Step 1: Light Switch Theme Styling */
+        body.lights-on {
+            background: linear-gradient(135deg, #fed6e3 0%, #a8c1ef 100%);
+        }
+
+        /* Container & Panels */
+        .stage-container {
+            position: relative;
+            z-index: 10;
+            width: 360px;
+            min-height: 480px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        /* Forces dark container state before the lights turn on */
+        .stage-container.dark-mode {
+            background: #1f2833;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Step System Display control */
+        .step-panel {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.6s ease forwards;
+        }
+        .step-panel.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Universal Button Framework */
+        .action-btn {
+            background: linear-gradient(135deg, #ff7597, #ff4a76);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 5px 15px rgba(255, 117, 151, 0.4);
+            transition: transform 0.2s, cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Custom Visual Items per Step */
+        .bulb-icon {
+            font-size: 70px;
+            filter: drop-shadow(0 0 0px transparent);
+            transition: all 0.5s ease;
+        }
+        .bulb-glow {
+            filter: drop-shadow(0 0 20px #f1c40f);
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        .music-disc {
+            font-size: 70px;
+            animation: spin 3s linear infinite paused;
+        }
+        .music-disc.spinning {
+            animation-play-state: running;
+        }
+
+        .gift-box {
+            font-size: 80px;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+        .gift-box.bounce {
+            animation: bounce 1.5s infinite alternate;
+        }
+
+        .cake-display {
+            font-size: 75px;
+            margin-bottom: 10px;
+            animation: float 2s ease-in-out infinite alternate;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin: 15px 0;
+            color: #ff7597;
+        }
+        .dark-mode h2 {
+            color: #4ecdc4;
+        }
+
+        p.description {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .dark-mode p.description {
+            color: #bfa3a3;
+        }
+
+        p.wishes-text {
+            font-size: 17px;
+            color: #333;
+            line-height: 1.6;
+            background: #f7f9fc;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #ff7597;
+        }
+
+        /* Background Balloons */
+        .balloon-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .balloon {
+            position: absolute;
+            width: 50px;
+            height: 65px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            bottom: -100px;
+            animation: floatUp 7s ease-in infinite;
+        }
+
+        /* Core Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10deg); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes bounce { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+        @keyframes float { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        #confetti-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="balloon-container" id="balloon-box"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Embedded Music Track Asset -->
+    <audio id="birthday-audio" loop>
+        <source src="https://mixkit.co" type="audio/wav">
+        <source src="https://soundhelix.com" type="audio/mpeg">
+    </audio>
+
+    <!-- Primary Journey Stage -->
+    <div class="stage-container dark-mode" id="main-stage">
+        
+        <!-- STEP 1: Turn On Light -->
+        <div class="step-panel active" id="step1">
+            <div class="bulb-icon" id="bulb">🌑</div>
+            <h2>It's dark in here...</h2>
+            <p class="description">Tap the button to light up your friend's special day!</p>
+            <button class="action-btn" onclick="executeStep1()">💡 Turn On Lights</button>
+        </div>
+
+        <!-- STEP 2: Play Music -->
+        <div class="step-panel" id="step2">
+            <div class="music-disc" id="disc">🎵</div>
+            <h2>Let's set the mood!</h2>
+            <p class="description">We need some background tunes for this party.</p>
+            <button class="action-btn" onclick="executeStep2()">▶️ Play Birthday Music</button>
+        </div>
+
+        <!-- STEP 3: Open Secret Box -->
+        <div class="step-panel" id="step3">
+            <div class="gift-box bounce" id="gift">🎁</div>
+            <h2>A Package Has Arrived!</h2>
+            <p class="description">Tap the mystery box to unlock what's inside.</p>
+            <button class="action-btn" onclick="executeStep3()">🔓 Open the Box</button>
+        </div>
+
+        <!-- STEP 4: Wishing Words -->
+        <div class="step-panel" id="step4">
+            <div class="cake-display">🎂🎉</div>
+            <h2>The Secret Content!</h2>
+            <p class="description" style="margin-bottom: 15px;">Your birthday box contains delicious cake and a sweet message!</p>
+            <button class="action-btn" onclick="executeStep4()">✉️ Read Wishing Words</button>
+        </div>
+
+        <!-- FINAL STAGE: Display Letter -->
+        <div class="step-panel" id="final-stage">
+            <div class="cake-display">🎂✨</div>
+            <h2>Happy Birthday, Bestie!</h2>
+            <p class="wishes-text">
+                "To an amazing friend, may your year ahead be packed with endless adventures, true happiness, and beautiful breakthroughs. Thank you for making life so much brighter!"
+            </p>
+            <p class="description" style="margin-top: 15px; font-weight: bold; color: #ff7597;">💖 Forever Your Best Friend 💖</p>
+        </div>
+
+    </div>
+
+    <script>
+        // System Navigation Engine
+        function transitionStep(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            document.getElementById(nextId).classList.add('active');
+        }
+
+        // --- STEP 1 LOGIC ---
+        function executeStep1() {
+            document.body.classList.add('lights-on');
+            document.getElementById('main-stage').classList.remove('dark-mode');
+            document.getElementById('bulb').innerHTML = "💡";
+            document.getElementById('bulb').classList.add('bulb-glow');
+            
+            setTimeout(() => {
+                transitionStep('step1', 'step2');
+            }, 800);
+        }
+
+        // --- STEP 2 LOGIC ---
+        function executeStep2() {
+            const music = document.getElementById('birthday-audio');
+            document.getElementById('disc').classList.add('spinning');
+            
+            music.play().catch(e => console.log("Audio play gesture verified"));
+            
+            setTimeout(() => {
+                transitionStep('step2', 'step3');
+                createBalloons(); // Start floating background elements
+            }, 1000);
+        }
+
+        // --- STEP 3 LOGIC ---
+        function executeStep3() {
+            document.getElementById('gift').innerHTML = "📦✨";
+            startConfettiExplosion();
+            
+            setTimeout(() => {
+                transitionStep('step3', 'step4');
+            }, 1000);
+        }
+
+        // --- STEP 4 LOGIC ---
+        function executeStep4() {
+            transitionStep('step4', 'final-stage');
+            // Keep dropping confetti loops for the final reveal
